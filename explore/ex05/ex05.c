@@ -15,7 +15,8 @@ int main(void) {
   while (end - current > 0) {
 
     ptrdiff_t index = current - begin;
-    printf("Index: %td | Address: %p | Value: %d\n", index, current, *current);
+    printf("Index: %td | Address: %p | Value: %d\n", index, (void *)current,
+           *current);
     original_sum += *current;
     *current *= 2;
     current++;
