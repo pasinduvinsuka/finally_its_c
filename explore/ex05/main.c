@@ -7,9 +7,9 @@ int main(void) {
   printf("postfix increment --> x: %d, y: %d\n", x, y);
 
   // prefix increment
-  int a = 10;
-  int b = ++a;
-  printf("prefix increment --> a: %d, b: %d\n", a, b);
+  int l = 10;
+  int m = ++l;
+  printf("prefix increment --> a: %d, b: %d\n", l, m);
 
   return EXIT_SUCCESS;
 }
