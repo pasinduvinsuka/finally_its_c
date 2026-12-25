@@ -1,7 +1,6 @@
-// file-scope integer
-// internal linkage
+// File-scope variable with external linkage
 #include <stdio.h>
-static int active_tenants = 0;
+ int active_tenants = 0;
 
 // private helper function
 static void log_change(void) {
