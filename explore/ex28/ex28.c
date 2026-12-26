@@ -1,4 +1,3 @@
-#include <bits/types/sigset_t.h>
 #define _GNU_SOURCE
 
 #include <setjmp.h>
@@ -20,11 +19,15 @@ int is_signal_blocked(int signo) {
   sigset_t current_mask;
 
   // retrieve the current signal mask
-  sigprocmask(SIG_BLOCK, NULL, &current_mask);
+  if (sigprocmask(SIG_BLOCK, NULL, &current_mask) == -1) {
+    perror("sigprocmask");
+    return EXIT_FAILURE;
+  }
+
   int is_member = sigismember(&current_mask, signo);
   if (is_member == -1) {
     perror("sigismember");
-    return EXIT_FAILURE;
+    return -1;
   }
 
   return is_member;
@@ -45,9 +48,13 @@ int main(void) {
     return EXIT_FAILURE;
   }
 
-  if (sigsetjmp(checkpoint, 1) == 0) {
+  printf("Before checkpoint | SIGUSR1 blocked: %d\n",
+         is_signal_blocked(SIGUSR1));
+
+  if (sigsetjmp(checkpoint, 0) == 0) {
     // normal execution
     printf("Normal execution.\n");
+    printf("Before raise | SIGUSR1 blocked: %d\n", is_signal_blocked(SIGUSR1));
     printf("Raising SIGUSR1\n");
     if (raise(SIGUSR1) != 0) {
       perror("raise");
@@ -58,6 +65,8 @@ int main(void) {
     // recovery path
     printf("Recovery execution\n");
     printf("Received signal no: %d\n", received_signo);
+    printf("After recovery | SIGUSR1 blocked: %d\n",
+           is_signal_blocked(SIGUSR1));
   }
 
   printf("Program finished.\n");
