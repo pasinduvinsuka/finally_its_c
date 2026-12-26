@@ -21,7 +21,7 @@ int is_signal_blocked(int signo) {
   // retrieve the current signal mask
   if (sigprocmask(SIG_BLOCK, NULL, &current_mask) == -1) {
     perror("sigprocmask");
-    return EXIT_FAILURE;
+    return -1;
   }
 
   int is_member = sigismember(&current_mask, signo);
