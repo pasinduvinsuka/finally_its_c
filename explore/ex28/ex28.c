@@ -1,3 +1,4 @@
+#include <bits/types/sigset_t.h>
 #define _GNU_SOURCE
 
 #include <setjmp.h>
@@ -13,6 +14,20 @@ void handle_signal(int signo, siginfo_t *info, void *context) {
   (void)info;
   (void)context;
   siglongjmp(checkpoint, 5);
+}
+
+int is_signal_blocked(int signo) {
+  sigset_t current_mask;
+
+  // retrieve the current signal mask
+  sigprocmask(SIG_BLOCK, NULL, &current_mask);
+  int is_member = sigismember(&current_mask, signo);
+  if (is_member == -1) {
+    perror("sigismember");
+    return EXIT_FAILURE;
+  }
+
+  return is_member;
 }
 
 int main(void) {
