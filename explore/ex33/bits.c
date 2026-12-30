@@ -18,7 +18,7 @@ uint32_t get_field(uint32_t pkru, int key) {
   int ad_bit = 2 * key;
   int wd_bit = 2 * key + 1;
   uint32_t bit_mask = (1u << ad_bit | 1u << wd_bit);
-  return (pkru & bit_mask) >> 2 * key; //right shift
+  return (pkru & bit_mask) >> 2 * key; // right shift
 }
 
 // 5. Return the mask that covers both bits of a key.
@@ -41,11 +41,20 @@ uint32_t all_keys_mask(const int *keys, int n) {
 
 // 7. Replace the 2-bit field of a key with value (0 to 3).
 uint32_t set_field(uint32_t pkru, int key, uint32_t value) {
+  // lets assume the given key is 2
+  //                                                         pkru = 10 10 10 10
+  //                                                         [key3,key2, key1,
+  //                                                         key0]
+  //                                                 given value is 00 00 00 01
   int ad_index = 2 * key;
   int wd_index = 2 * key + 1;
-  uint32_t bit_mask = 1u << ad_index | 1u << wd_index;  //left shift
+  uint32_t bit_selection_mask = 1u << ad_index | 1u << wd_index; // 00 11 00 00
+  // clear the selected bit while keeping the rest
+  uint32_t cleared_selected = pkru & ~bit_selection_mask; //        10 00 10 10
+  uint32_t shifted_value_mask = value << 2 * key;         // 00 01 00 00
+  uint32_t final_val = shifted_value_mask | cleared_selected;
 
-  return 0;
+  return final_val;
 }
 
 // 8. Return 1 if addr is a multiple of 4096, else 0. Do not use % or /.
