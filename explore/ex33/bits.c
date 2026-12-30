@@ -58,7 +58,14 @@ uint32_t set_field(uint32_t pkru, int key, uint32_t value) {
 }
 
 // 8. Return 1 if addr is a multiple of 4096, else 0. Do not use % or /.
-int is_page_aligned(uintptr_t addr) { return -1; }
+// an address is page aligned if the last 12 bits are 0 ( 2^12 = 4096 )
+int is_page_aligned(uintptr_t addr) {
+
+  uint32_t bit_mask = 0xfff; // 0000 0000 0000 0000 0000 1111 1111 1111
+  uint32_t selected_bits = addr & bit_mask;
+
+  return selected_bits == 0 ? 1 : 0;
+}
 
 // ---- tests: do not change below this line ----
 
